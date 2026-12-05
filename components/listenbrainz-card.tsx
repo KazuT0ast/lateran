@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 
 interface Track {
+    recordingMsid: string | null;
     name: string;
     artist: string;
     album: string | null;
@@ -11,23 +12,45 @@ interface Track {
     listenedAt: string | null;
     releaseUrl: string | null;
     recordingUrl: string | null;
+    playingNow: boolean;
+}
+
+// playing-now listens have no recording_msid, so match on name + artist instead
+function isSameTrack(a: Track, b: Track) {
+    const norm = (s: string) => s.trim().toLowerCase();
+    return norm(a.name) === norm(b.name) && norm(a.artist) === norm(b.artist);
 }
 
 export default function ListenBrainzCard() {
     const [tracks, setTracks] = useState<Track[]>([])
     const [loading, setLoading] = useState(true)
 
-    async function getListenBrainzListens() {
+    async function getListenBrainzData() {
         try {
-            const response = await fetch('/api/listenbrainz/fetch-listens')
+            // fetch both endpoints in parallel; either one failing shouldn't break the card
+            const [listensRes, playingRes] = await Promise.allSettled([
+                fetch('/api/listenbrainz/fetch-listens'),
+                fetch('/api/listenbrainz/playing-now'),
+            ])
 
-            if (!response.ok) {
+            const listens = listensRes.status === 'fulfilled' && listensRes.value.ok
+                ? (await listensRes.value.json()).tracks as Track[]
+                : []
+            if (listensRes.status !== 'fulfilled' || !listensRes.value.ok) {
                 console.error("Failed to fetch tracks")
-                return
             }
 
-            const data = await response.json()
-            setTracks(data.tracks)
+            // navidrome submits listening-now before the scrobble lands, so the
+            // playing track is prepended and the duplicate scrobble (same
+            // track, matching on name + artist) is filtered out
+            const playing = playingRes.status === 'fulfilled' && playingRes.value.ok
+                ? (await playingRes.value.json()).track as Track | null
+                : null
+
+            setTracks([
+                ...(playing ? [playing] : []),
+                ...listens.filter((t) => !playing || !isSameTrack(t, playing)),
+            ])
         } catch {
             console.error("Error fetching ListenBrainz data")
         } finally {
@@ -36,7 +59,7 @@ export default function ListenBrainzCard() {
     }
 
     useEffect(() => {
-        getListenBrainzListens()
+        getListenBrainzData()
     }, [])
 
     const skeletonCards = Array.from({ length: 5 }).map((_, i) => (
@@ -62,6 +85,12 @@ export default function ListenBrainzCard() {
                 className={classes}
             >
                 <div className="flex flex-col">
+                    {track.playingNow && (
+                        <span className="flex items-center gap-1 text-indigo-500 dark:text-indigo-400 text-xs font-medium mb-2">
+                            <span className="w-2 h-2 rounded-full bg-indigo-500 dark:bg-indigo-400 animate-pulse" />
+                            Now Playing
+                        </span>
+                    )}
                     <div className="flex-1 min-w-0">
                         <p className="font-medium truncate">{track.name}</p>
                         <p className="text-zinc-500 dark:text-zinc-400 truncate">{track.artist}</p>
