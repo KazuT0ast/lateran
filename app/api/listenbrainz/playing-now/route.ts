@@ -6,9 +6,9 @@ export async function GET() {
         const payload = await fetchLbPayload("playing-now", { noStore: true });
         const listens: Listen[] = payload.listens ?? [];
 
+        // playing-now returns the current listen without listened_at;
+        // track is null when nothing is playing
         return Response.json({
-            // playing-now returns the current listen without listened_at
-            playingNow: listens.length > 0,
             track: listens[0] ? mapListen(listens[0]) : null,
         });
     } catch (e) {

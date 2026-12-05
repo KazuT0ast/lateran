@@ -4,7 +4,6 @@
 import { useEffect, useState } from "react";
 
 interface Track {
-    recordingMsid: string | null;
     name: string;
     artist: string;
     album: string | null;
