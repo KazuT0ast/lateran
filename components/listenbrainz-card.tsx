@@ -13,7 +13,7 @@ interface Track {
     recordingUrl: string | null;
 }
 
-export default function LastFMCard() {
+export default function ListenBrainzCard() {
     const [tracks, setTracks] = useState<Track[]>([])
     const [loading, setLoading] = useState(true)
 

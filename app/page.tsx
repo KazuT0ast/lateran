@@ -2,7 +2,7 @@ import BlogPost from "@/components/blog-post";
 import TopHeader from "@/components/top-header";
 import LatestBlogs from "@/components/latest-blogs";
 import Image from "next/image";
-import LastFMCard from "@/components/last-fm-card";
+import ListenBrainzCard from "@/components/listenbrainz-card";
 
 export default function Home() {
   return (
@@ -23,7 +23,7 @@ export default function Home() {
           </section>
 
           <section className="w-2/5 p-10">
-            <LastFMCard />
+            <ListenBrainzCard />
           </section>
         </section>
       </main>
