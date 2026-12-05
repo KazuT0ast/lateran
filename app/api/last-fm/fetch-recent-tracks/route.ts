@@ -1,3 +1,5 @@
+// DEPRECATED
+// As of December 1, 2026, you now need a Pro subscription for API access.
 export async function GET() {
     const apiKey = process.env.LASTFM_API_KEY;
     const lastfmAccount = process.env.LASTFM_ACCOUNT_NAME;

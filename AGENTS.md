@@ -41,3 +41,11 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Make changes in small, logical chunks.
 - If you are unsure about a file's purpose, ask before modifying it.
 - After making changes, try to see if it builds with no errors before handing it off.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

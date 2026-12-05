@@ -7,18 +7,19 @@ interface Track {
     name: string;
     artist: string;
     album: string | null;
-    url: string;
-    image: string | null;
-    nowPlaying: boolean;
+    duration: string | null;
+    listenedAt: string | null;
+    releaseUrl: string | null;
+    recordingUrl: string | null;
 }
 
 export default function LastFMCard() {
     const [tracks, setTracks] = useState<Track[]>([])
     const [loading, setLoading] = useState(true)
 
-    async function getLastFmStats() {
+    async function getListenBrainzListens() {
         try {
-            const response = await fetch('/api/last-fm/fetch-recent-tracks')
+            const response = await fetch('/api/listenbrainz/fetch-listens')
 
             if (!response.ok) {
                 console.error("Failed to fetch tracks")
@@ -28,14 +29,14 @@ export default function LastFMCard() {
             const data = await response.json()
             setTracks(data.tracks)
         } catch {
-            console.error("Error fetching Last.fm data")
+            console.error("Error fetching ListenBrainz data")
         } finally {
             setLoading(false)
         }
     }
 
     useEffect(() => {
-        getLastFmStats()
+        getListenBrainzListens()
     }, [])
 
     const skeletonCards = Array.from({ length: 5 }).map((_, i) => (
@@ -55,24 +56,18 @@ export default function LastFMCard() {
         return (
             <a
                 key={index}
-                href={track.url}
+                href={track.releaseUrl ?? track.recordingUrl ?? undefined}
                 target="_blank"
                 rel="noopener noreferrer"
                 className={classes}
             >
                 <div className="flex flex-col">
-                    {isFirst && track.nowPlaying && (
-                        <span className="flex items-center gap-1 text-indigo-500 dark:text-indigo-400 text-xs font-medium mb-2">
-                            <span className="w-2 h-2 rounded-full bg-indigo-500 dark:bg-indigo-400 animate-pulse" />
-                            Now Playing
-                        </span>
-                    )}
                     <div className="flex-1 min-w-0">
                         <p className="font-medium truncate">{track.name}</p>
                         <p className="text-zinc-500 dark:text-zinc-400 truncate">{track.artist}</p>
-                        {track.album && (
-                            <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate">{track.album}</p>
-                        )}
+                        <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate">
+                            {[track.album, track.duration].filter(Boolean).join(" · ") || "\u00a0"}
+                        </p>
                     </div>
                 </div>
             </a>
@@ -85,12 +80,12 @@ export default function LastFMCard() {
                 <div className="flex items-center justify-between px-6 pt-4 pb-2">
                     <span className="text-xs font-medium text-zinc-400 dark:text-zinc-500">RECENT TRACKS</span>
                     <a
-                        href="https://www.last.fm/user/AzaKoast"
+                        href="https://listenbrainz.org/user/AzaKoast"
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-purple-500 dark:text-purple-400 text-xs font-medium tracking-wider hover:underline"
                     >
-                        LAST.FM
+                        LISTENBRAINZ
                     </a>
                 </div>
                 {loading ? skeletonCards : trackCards}
