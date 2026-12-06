@@ -40,19 +40,6 @@ function formatDuration(ms?: number): string | null {
     return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
 }
 
-function albumArt(l: Listen): string | null {
-    const mb = l.track_metadata.mbid_mapping;
-    // caa_id is the Cover Art Archive image id; caa_release_mbid is its release
-    if (mb?.caa_id && mb.caa_release_mbid) {
-        return `https://archive.coverartarchive.org/release-${mb.caa_id}.jpg`;
-    }
-    // fall back to the front image of the mapped release
-    if (mb?.release_mbid) {
-        return `https://coverartarchive.org/release/${mb.release_mbid}/front-250`;
-    }
-    return null;
-}
-
 export function mapListen(l: Listen) {
     const mb = l.track_metadata.mbid_mapping;
     const info = l.track_metadata.additional_info;
@@ -65,7 +52,6 @@ export function mapListen(l: Listen) {
         artist: l.track_metadata.artist_name ?? "Unknown",
         artists: info?.artist_names ?? [],
         album: l.track_metadata.release_name ?? null,
-        albumArt: albumArt(l),
         duration: formatDuration(info?.duration_ms),
         trackNumber: info?.tracknumber ?? null,
         listenedAt: l.listened_at

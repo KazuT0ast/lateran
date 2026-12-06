@@ -22,6 +22,7 @@ function isSameTrack(a: Track, b: Track) {
 
 export default function ListenBrainzCard() {
     const [tracks, setTracks] = useState<Track[]>([])
+    const [lbUser, setLbUser] = useState<string | null>(null)
     const [loading, setLoading] = useState(true)
 
     async function getListenBrainzData() {
@@ -33,11 +34,14 @@ export default function ListenBrainzCard() {
             ])
 
             const listens = listensRes.status === 'fulfilled' && listensRes.value.ok
-                ? (await listensRes.value.json()).tracks as Track[]
-                : []
-            if (listensRes.status !== 'fulfilled' || !listensRes.value.ok) {
+                ? await listensRes.value.json()
+                : null
+            if (!listens) {
                 console.error("Failed to fetch tracks")
             }
+
+            const listenTracks = (listens?.tracks ?? []) as Track[]
+            if (listens?.user) setLbUser(listens.user)
 
             // navidrome submits listening-now before the scrobble lands, so the
             // playing track is prepended and the duplicate scrobble (same
@@ -48,7 +52,7 @@ export default function ListenBrainzCard() {
 
             setTracks([
                 ...(playing ? [playing] : []),
-                ...listens.filter((t) => !playing || !isSameTrack(t, playing)),
+                ...listenTracks.filter((t) => !playing || !isSameTrack(t, playing)),
             ])
         } catch {
             console.error("Error fetching ListenBrainz data")
@@ -77,7 +81,7 @@ export default function ListenBrainzCard() {
 
         return (
             <a
-                key={index}
+                key={`${track.name}-${track.artist}-${track.listenedAt ?? "now"}`}
                 href={track.releaseUrl ?? track.recordingUrl ?? undefined}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -107,14 +111,16 @@ export default function ListenBrainzCard() {
             <section className="flex flex-col w-full bg-zinc-50 border dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 rounded-2xl">
                 <div className="flex items-center justify-between px-6 pt-4 pb-2">
                     <span className="text-xs font-medium text-zinc-400 dark:text-zinc-500">RECENT TRACKS</span>
-                    <a
-                        href="https://listenbrainz.org/user/AzaKoast"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-purple-500 dark:text-purple-400 text-xs font-medium tracking-wider hover:underline"
-                    >
-                        LISTENBRAINZ
-                    </a>
+                    {lbUser && (
+                        <a
+                            href={`https://listenbrainz.org/user/${encodeURIComponent(lbUser)}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-purple-500 dark:text-purple-400 text-xs font-medium tracking-wider hover:underline"
+                        >
+                            LISTENBRAINZ
+                        </a>
+                    )}
                 </div>
                 {loading ? skeletonCards : trackCards}
             </section>
